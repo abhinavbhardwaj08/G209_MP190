@@ -82,3 +82,26 @@ def find_most_drifted_feature(psi_results: Dict[str, float]) -> Tuple[str, float
         return ("none", 0.0)
     most_drifted = max(psi_results.items(), key=lambda item: item[1])
     return most_drifted
+
+
+def build_drift_report(
+    train_df: pd.DataFrame,
+    later_df: pd.DataFrame,
+    numeric_columns: List[str],
+    num_bins: int = 10,
+) -> Dict[str, object]:
+    """
+    PSI for each numeric column, plus the column that moved the most.
+
+    Compares cleaned training rows with later production rows. Does not
+    read or write findings.yaml.
+    """
+    psi_results = calculate_all_psi(
+        train_df, later_df, numeric_columns, num_bins=num_bins
+    )
+    feature, value = find_most_drifted_feature(psi_results)
+    return {
+        "psi": psi_results,
+        "most_drifted_feature": feature,
+        "most_drifted_psi": value,
+    }
